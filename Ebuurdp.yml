@@ -1,0 +1,21 @@
+name: GUI-Desktop
+
+on: workflow_dispatch:
+
+jobs: build: runs-on: ubuntu-latest steps: - name: Update system run: sudo apt update
+
+- name: Install XFCE and noVNC
+    run: |
+      sudo apt install -y xfce4 xfce4-goodies tightvncserver novnc websockify
+      mkdir -p ~/.vnc
+      echo "EbuuVNC" | vncpasswd -f > ~/.vnc/passwd
+      chmod 600 ~/.vnc/passwd
+      vncserver :1
+
+  - name: Start noVNC
+    run: |
+      websockify --web=/usr/share/novnc/ 6080 localhost:5901 &
+      echo "noVNC running at: http://<IP>:6080/vnc.html"
+
+  - name: Keep Alive
+    run: sleep 21600
